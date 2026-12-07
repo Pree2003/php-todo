@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        DB_HOST = '172.31.32.84'
+        DB_HOST = '172.31.4.156'
         DB_DATABASE = 'homestead'
     }
 
