@@ -212,6 +212,18 @@ EOF
             }
         }
 
+        stage('SonarQube Analysis') {
+    steps {
+        script {
+            def scannerHome = tool 'SonarScanner'
+
+            withSonarQubeEnv('SonarQube-Server') {
+                sh "${scannerHome}/bin/sonar-scanner"
+            }
+        }
+    }
+}
+
         stage('Database Migration') {
             steps {
                 sh '''
