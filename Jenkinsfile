@@ -212,16 +212,33 @@ EOF
             }
         }
 
-        stage('SonarQube Analysis') {
-    steps {
-        script {
-            def scannerHome = tool 'SonarScanner'
+        stage('PHPUnit Tests') {
+            steps {
+                sh '''
+                    mkdir -p build/logs
 
-            withSonarQubeEnv('SonarQube-Server') {
-                sh "${scannerHome}/bin/sonar-scanner"
+                    docker run --rm \
+                    -u "$(id -u):$(id -g)" \
+                    --env-file .env \
+                    -v "$WORKSPACE":/app \
+                    -w /app \
+                    php-todo-legacy:latest \
+                    sh -c 'php -r "new PDO(\"mysql:host=\".getenv(\"DB_HOST\").\";dbname=\".getenv(\"DB_DATABASE\"), getenv(\"DB_USERNAME\"), getenv(\"DB_PASSWORD\")); echo \"Database connection successful!\\n\";" && vendor/bin/phpunit --no-coverage'
+                '''
             }
         }
-    }
+
+        stage('SonarQube Analysis') {
+            steps {
+                script {
+                    def scannerHome = tool 'SonarScanner'
+
+                    withSonarQubeEnv('SonarQube-Server') {
+                        sh "${scannerHome}/bin/sonar-scanner"
+                    }
+                }
+            }
+        }
 }
 
         
